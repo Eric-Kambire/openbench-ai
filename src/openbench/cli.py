@@ -786,30 +786,65 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     judge_src = judge_parser.add_mutually_exclusive_group(required=True)
-    judge_src.add_argument("--runs", nargs=2, default=None, metavar=("RUN_A", "RUN_B"))
-    judge_src.add_argument("--results", nargs=2, default=None, metavar=("EVAL_A", "EVAL_B"))
-    judge_parser.add_argument("--judge-provider", required=True, type=str)
-    judge_parser.add_argument("--judge-model", required=True, type=str)
-    judge_parser.add_argument("--judge-endpoint", type=str, default=None)
-    judge_parser.add_argument("--api-key-env", type=str, default=None)
+    judge_src.add_argument(
+        "--runs", nargs=2, default=None, metavar=("RUN_A", "RUN_B"),
+        help="Two stored run IDs to compare.",
+    )
+    judge_src.add_argument(
+        "--results", nargs=2, default=None, metavar=("EVAL_A", "EVAL_B"),
+        help="Two evaluation JSON files to compare.",
+    )
+    judge_parser.add_argument(
+        "--judge-provider", required=True, type=str, help="Provider for the judge model.",
+    )
+    judge_parser.add_argument(
+        "--judge-model", required=True, type=str, help="Model name to use for judging.",
+    )
+    judge_parser.add_argument(
+        "--judge-endpoint", type=str, default=None,
+        help="Override the judge provider's default endpoint URL.",
+    )
+    judge_parser.add_argument(
+        "--api-key-env", type=str, default=None,
+        help="Override the environment variable the provider reads for its API key.",
+    )
     criteria_group = judge_parser.add_mutually_exclusive_group()
     criteria_group.add_argument("--criteria", type=str, default=None, help="Text file with judging criteria (replaces the default).")
     criteria_group.add_argument("--criteria-preset", choices=sorted(CRITERIA_PRESETS), default=None,
                                 help="Built-in criteria preset: " + ", ".join(sorted(CRITERIA_PRESETS)) + ".")
     judge_parser.add_argument("--show-reference", action="store_true", help="Show the reference answer to the judge.")
-    judge_parser.add_argument("--experiments-dir", type=str, default=None)
+    judge_parser.add_argument(
+        "--experiments-dir", type=str, default=None,
+        help="Directory holding the runs named by --runs (defaults to experiments).",
+    )
     judge_parser.add_argument("--cache-dir", type=str, default=None,
                               help="Directory of cached judge responses (default: .openbench_cache in the current directory).")
     judge_parser.add_argument("--no-cache", action="store_true",
                               help="Do not read or write the judge response cache.")
-    judge_parser.add_argument("--concurrency", type=int, default=1)
-    judge_parser.add_argument("--max-requests-per-minute", type=float, default=None)
-    judge_parser.add_argument("--timeout", type=float, default=60.0)
+    judge_parser.add_argument(
+        "--concurrency", type=int, default=1,
+        help="Maximum concurrent judge requests (defaults to 1).",
+    )
+    judge_parser.add_argument(
+        "--max-requests-per-minute", type=float, default=None,
+        help="Rate limit for judge requests per minute (unlimited by default).",
+    )
+    judge_parser.add_argument(
+        "--timeout", type=float, default=60.0,
+        help="Timeout in seconds for each judge request (defaults to 60).",
+    )
     judge_parser.add_argument("--key", type=str, default=None, help="Preference task key for agreement with people.")
     judge_parser.add_argument("--annotations", nargs="+", default=None, help="Validated human annotation files for that key.")
-    judge_parser.add_argument("--seed", type=int, default=0)
-    judge_parser.add_argument("--resamples", type=int, default=10_000)
-    judge_parser.add_argument("--output", type=str, default=None)
+    judge_parser.add_argument(
+        "--seed", type=int, default=0, help="Random seed for the analysis (defaults to 0).",
+    )
+    judge_parser.add_argument(
+        "--resamples", type=int, default=10_000,
+        help="Number of bootstrap resamples for confidence intervals (defaults to 10,000).",
+    )
+    judge_parser.add_argument(
+        "--output", type=str, default=None, help="Write the report to a file (defaults to stdout).",
+    )
     judge_parser.add_argument(
         "--format", choices=["json", "markdown", "csv"], default=None,
         help="Judge report format. Defaults to Markdown unless --output ends in .json or .csv.",
